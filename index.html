@@ -1,0 +1,716 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🩸 Hematology I | HC1003</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #ffb6a0 0%, #ffd9b5 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+
+        .game-container {
+            max-width: 900px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.3);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 220, 200, 0.6);
+            border-radius: 48px;
+            box-shadow: 0 30px 50px rgba(0, 0, 0, 0.2), inset 0 2px 2px rgba(255, 255, 255, 0.5);
+            padding: 24px;
+        }
+
+        /* start screen, game screen, end screen panels */
+        .panel {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 32px 24px;
+            border-radius: 36px;
+            background: rgba(255, 245, 235, 0.5);
+            border: 1px solid #ffb79a;
+            box-shadow: inset 0 0 30px #ffc8b0;
+            color: #5a3e2e;
+            transition: all 0.2s ease;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        h1, h2 {
+            font-weight: 400;
+            letter-spacing: 1px;
+            text-shadow: 0 2px 4px rgba(255, 255, 255, 0.5);
+        }
+
+        h1 {
+            font-size: 3.2rem;
+            background: linear-gradient(135deg, #c75b3b, #b24d2e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .subhead {
+            font-size: 1.2rem;
+            color: #b45d3e;
+            margin-bottom: 40px;
+            border-bottom: 2px dashed #ffa07a;
+            padding-bottom: 20px;
+        }
+
+        .btn {
+            background: linear-gradient(145deg, #ffaa80, #ff8c66);
+            border: none;
+            border-radius: 60px;
+            padding: 16px 42px;
+            font-size: 1.4rem;
+            font-weight: 600;
+            color: #4a2e1e;
+            border: 1px solid #ffd0b0;
+            box-shadow: 0 10px 0 #b25a3a, 0 8px 20px rgba(160, 80, 50, 0.3);
+            cursor: pointer;
+            transition: 0.1s linear;
+            letter-spacing: 0.5px;
+            margin: 16px 0;
+        }
+
+        .btn:active {
+            transform: translateY(6px);
+            box-shadow: 0 4px 0 #b25a3a, 0 8px 18px rgba(160, 80, 50, 0.3);
+        }
+
+        .btn-small {
+            padding: 10px 28px;
+            font-size: 1.1rem;
+        }
+
+        /* timer and score row */
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            width: 100%;
+            background: #ffdecce0;
+            padding: 20px 28px;
+            border-radius: 120px;
+            margin-bottom: 30px;
+            border: 1px solid #ffad8a;
+            font-weight: 600;
+            font-size: 1.6rem;
+            backdrop-filter: blur(4px);
+            color: #5a3e2e;
+        }
+
+        .timer {
+            background: #ffbba8;
+            padding: 8px 32px;
+            border-radius: 40px;
+            box-shadow: inset 0 -2px 5px #d68c70, 0 4px 8px rgba(0, 0, 0, 0.1);
+            color: #4d3324;
+            font-family: 'Courier New', monospace;
+            font-size: 2rem;
+            border: 1px solid #ff9466;
+        }
+
+        .score {
+            background: #ffbba8;
+            padding: 8px 32px;
+            border-radius: 40px;
+            box-shadow: inset 0 -2px 5px #d68c70;
+            color: #4d3324;
+        }
+
+        .question-text {
+            font-size: 1.9rem;
+            font-weight: 500;
+            line-height: 1.4;
+            background: #ffe5d9b0;
+            width: 100%;
+            padding: 32px 30px;
+            border-radius: 70px;
+            margin: 20px 0 30px;
+            border: 1px solid #ffad85;
+            box-shadow: inset 0 0 30px #ffd0b5;
+            text-shadow: 0 1px 2px white;
+            color: #4d3020;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            width: 100%;
+            margin: 20px 0;
+        }
+
+        .option-btn {
+            background: #fff0e6b0;
+            border: 2px solid #ffa77a;
+            border-radius: 60px;
+            padding: 22px 16px;
+            font-size: 1.3rem;
+            font-weight: 500;
+            color: #5a3b28;
+            text-align: left;
+            backdrop-filter: blur(4px);
+            box-shadow: 0 6px 0 #d68c70, 0 6px 12px rgba(160, 80, 50, 0.2);
+            cursor: pointer;
+            transition: 0.08s linear;
+            word-break: break-word;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            background: #ffdcc9;
+            border-color: #ff8b5c;
+        }
+
+        .option-btn.selected {
+            background: #ffba9a;
+            border: 3px solid #b24d2e;
+            color: #3d2b1d;
+            box-shadow: 0 0 20px #ffa780;
+        }
+
+        .option-btn.correct {
+            background: #8fca8f;
+            border-color: #2d7a2d;
+            box-shadow: 0 0 20px #90ee90;
+            color: #1e401e;
+        }
+
+        .option-btn.wrong {
+            background: #f9a8a8;
+            border-color: #cc5454;
+            opacity: 0.9;
+            color: #4d1e1e;
+        }
+
+        .option-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+
+        .explanation-box {
+            background: #ffeadbb0;
+            border-left: 10px solid #cc6b45;
+            padding: 24px 28px;
+            border-radius: 50px;
+            margin: 25px 0 15px;
+            font-size: 1.3rem;
+            line-height: 1.5;
+            width: 100%;
+            backdrop-filter: blur(4px);
+            border: 1px solid #ff9f73;
+            color: #4d3324;
+        }
+
+        .next-btn {
+            background: linear-gradient(145deg, #cc9f7c, #b2805e);
+            box-shadow: 0 8px 0 #7a533b, 0 8px 20px rgba(0, 0, 0, 0.2);
+            padding: 18px 60px;
+            font-size: 1.8rem;
+            margin-top: 15px;
+            border: 1px solid #e6b087;
+            color: #faf0e6;
+        }
+
+        .final-score {
+            font-size: 4rem;
+            background: linear-gradient(135deg, #cc6b45, #b24d2e);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 15px 0;
+        }
+
+        .play-again-btn {
+            background: linear-gradient(145deg, #ffaa80, #ff8c66);
+            border-color: #ffd0b0;
+            color: #4a2e1e;
+        }
+
+        .footer-credit {
+            margin-top: 30px;
+            color: #b25a3a;
+            font-size: 0.95rem;
+        }
+
+        .progress-indicator {
+            font-size: 1.2rem;
+            color: #b25a3a;
+            margin-top: 10px;
+            background: #ffdec9;
+            padding: 8px 20px;
+            border-radius: 40px;
+            border: 1px solid #ffa77a;
+        }
+
+        @media (max-width: 700px) {
+            .options-grid { grid-template-columns: 1fr; }
+            .question-text { font-size: 1.5rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="game-container" id="gameContainer">
+
+    <!-- START SCREEN -->
+    <div id="startScreen" class="panel">
+        <h1>🩸 HEMATOLOGY<span style="font-size:2.5rem;"> I</span></h1>
+        <div class="subhead">HC1003 · Blood · Hemostasis · Blood Groups · 15 Questions</div>
+        <button class="btn" id="startBtn">▶  START QUIZ</button>
+        <div class="footer-credit">designed for Ms. Samantha Chan</div>
+    </div>
+
+    <!-- GAME SCREEN -->
+    <div id="gameScreen" class="panel hidden">
+        <div class="stats-bar">
+            <span class="score" id="scoreDisplay">🏆 0</span>
+            <span class="timer" id="timerDisplay">⏳ 60s</span>
+        </div>
+        <div id="questionText" class="question-text">Loading question...</div>
+        <div id="optionsContainer" class="options-grid"></div>
+        <div id="explanationBox" class="explanation-box hidden"></div>
+        <button class="btn next-btn hidden" id="nextBtn">➡️ NEXT QUESTION</button>
+        <div id="progressIndicator" class="progress-indicator hidden">Question <span id="currentQNum">1</span> of 15</div>
+    </div>
+
+    <!-- END SCREEN -->
+    <div id="endScreen" class="panel hidden">
+        <h1>✅ QUIZ COMPLETE</h1>
+        <div id="finalScoreMessage" class="final-score">0 / 15</div>
+        <div style="font-size:1.6rem; margin:30px;">Excellent work, hematologist!</div>
+        <button class="btn play-again-btn" id="playAgainBtn">🔄 PLAY AGAIN</button>
+    </div>
+
+</div>
+
+<script>
+(function() {
+    // ---------- HEMATOLOGY I QUESTION POOL (15 questions) ----------
+    const fullQuestionPool = [
+        {
+            question: "Which white blood cell type is correctly matched with its primary function?",
+            options: [
+                "Neutrophil - antibody production",
+                "Eosinophil - phagocytosis of bacteria",
+                "Basophil - release histamine and heparin during allergic reactions",
+                "Lymphocyte - oxygen transport"
+            ],
+            correct: 2,
+            explanation: "Basophils release histamine (promotes inflammation) and heparin (anticoagulant) during allergic reactions. Neutrophils are phagocytic, lymphocytes produce antibodies."
+        },
+        {
+            question: "What is the correct sequence of events in hemostasis following a small vessel injury?",
+            options: [
+                "Coagulation → platelet plug formation → vascular spasm",
+                "Platelet plug formation → vascular spasm → coagulation",
+                "Vascular spasm → platelet plug formation → coagulation",
+                "Vascular spasm → coagulation → platelet plug formation"
+            ],
+            correct: 2,
+            explanation: "Hemostasis occurs in three steps: 1) Vascular spasm (vasoconstriction), 2) Platelet plug formation, and 3) Coagulation (blood clotting)."
+        },
+        {
+            question: "A person with blood group B has which antigen/antibody profile?",
+            options: [
+                "B antigen on RBCs, anti-A antibody in plasma",
+                "A antigen on RBCs, anti-B antibody in plasma",
+                "A and B antigens on RBCs, no antibodies in plasma",
+                "No antigens on RBCs, anti-A and anti-B in plasma"
+            ],
+            correct: 0,
+            explanation: "Type B blood has B antigens on RBC surfaces and anti-A antibodies in the plasma. This prevents transfusion reactions with incompatible blood."
+        },
+        {
+            question: "What is the primary function of erythrocytes (red blood cells)?",
+            options: [
+                "Initiate blood clotting through platelet activation",
+                "Defend against bacterial pathogens",
+                "Transport oxygen from lungs to tissues and carbon dioxide from tissues to lungs",
+                "Produce antibodies for immune response"
+            ],
+            correct: 2,
+            explanation: "Erythrocytes contain hemoglobin which reversibly binds oxygen in the lungs and carbon dioxide in the tissues for gas exchange."
+        },
+        {
+            question: "Blood is classified as which type of tissue?",
+            options: [
+                "Epithelial tissue",
+                "Muscle tissue",
+                "Connective tissue (liquid connective tissue)",
+                "Nervous tissue"
+            ],
+            correct: 2,
+            explanation: "Blood is classified as a connective tissue because it consists of cells suspended in an extracellular matrix (plasma)."
+        },
+        {
+            question: "What is the normal pH range of human blood?",
+            options: [
+                "7.15 - 7.25",
+                "7.35 - 7.45",
+                "7.55 - 7.65",
+                "7.75 - 7.85"
+            ],
+            correct: 1,
+            explanation: "Normal blood pH is slightly alkaline at 7.35-7.45. Deviations outside this range indicate acidosis or alkalosis."
+        },
+        {
+            question: "Which plasma protein makes up approximately 60% of plasma proteins and is important for regulating water movement between tissues and blood?",
+            options: [
+                "Globulin",
+                "Fibrinogen",
+                "Albumin",
+                "Hemoglobin"
+            ],
+            correct: 2,
+            explanation: "Albumin constitutes about 60% of plasma proteins and exerts osmotic pressure to regulate water distribution between blood and tissues."
+        },
+        {
+            question: "What is the average lifespan of a red blood cell?",
+            options: [
+                "12 - 24 hours",
+                "10 - 14 days",
+                "100 - 120 days",
+                "6 - 12 months"
+            ],
+            correct: 2,
+            explanation: "RBCs have an average lifespan of 100-120 days. Old RBCs are removed by macrophages in the spleen and liver."
+        },
+        {
+            question: "Which component of hemoglobin is responsible for binding and transporting oxygen?",
+            options: [
+                "Globin molecules",
+                "Heme molecules containing iron",
+                "Carbonic anhydrase",
+                "Amino acid chains"
+            ],
+            correct: 1,
+            explanation: "Heme groups contain iron (Fe²⁺) that reversibly binds oxygen. Globin proteins transport carbon dioxide and nitric oxide."
+        },
+        {
+            question: "Which of the following statements about RBC structure is CORRECT?",
+            options: [
+                "RBCs contain a nucleus and organelles for protein synthesis",
+                "RBCs have a biconcave shape that provides 30% more surface area",
+                "RBCs are the largest formed elements in blood",
+                "RBCs are produced in the spleen and liver in adults"
+            ],
+            correct: 1,
+            explanation: "Mature RBCs are biconcave discs (losing nucleus/organelles) which increases surface area for gas exchange by about 30%."
+        },
+        {
+            question: "Which white blood cell is the MOST numerous (approximately 60% of WBCs) and functions as a phagocyte to destroy bacteria?",
+            options: [
+                "Lymphocyte",
+                "Monocyte",
+                "Eosinophil",
+                "Neutrophil"
+            ],
+            correct: 3,
+            explanation: "Neutrophils are the most abundant WBC (60-70%) and are first responders to bacterial infection through phagocytosis."
+        },
+        {
+            question: "What is the process called when circulating leukocytes leave the capillaries to enter loose connective tissue?",
+            options: [
+                "Phagocytosis",
+                "Diapedesis",
+                "Agglutination",
+                "Erythropoiesis"
+            ],
+            correct: 1,
+            explanation: "Diapedesis is the process where leukocytes squeeze between endothelial cells of capillaries to reach sites of infection or inflammation."
+        },
+        {
+            question: "Platelets are derived from which precursor cell in the bone marrow?",
+            options: [
+                "Proerythroblast",
+                "Myeloblast",
+                "Megakaryocyte",
+                "Monoblast"
+            ],
+            correct: 2,
+            explanation: "Megakaryocytes are large bone marrow cells that fragment to produce thousands of platelets (thrombocytes) per cell."
+        },
+        {
+            question: "An Rh-negative individual who has never been exposed to Rh-positive blood:",
+            options: [
+                "Naturally has anti-Rh antibodies in their plasma",
+                "Will have a transfusion reaction upon first exposure to Rh-positive blood",
+                "Does not have anti-Rh antibodies, but will develop them upon exposure to Rh-positive blood",
+                "Cannot receive any blood transfusions under any circumstances"
+            ],
+            correct: 2,
+            explanation: "Rh-negative individuals do not spontaneously produce anti-Rh antibodies. They develop them only after sensitization (exposure to Rh+ blood)."
+        },
+        {
+            question: "What would happen if type A blood is transfused into a person with type B blood?",
+            options: [
+                "No reaction, as type B individuals have no antibodies",
+                "The donor's anti-A antibodies will attack the recipient's RBCs",
+                "The recipient's anti-A antibodies will agglutinate the donor's type A RBCs",
+                "The donor's A antigens will neutralize the recipient's B antigens"
+            ],
+            correct: 2,
+            explanation: "Type B individuals have anti-A antibodies in their plasma. These antibodies will bind to A antigens on donor RBCs, causing agglutination and hemolysis."
+        }
+    ];
+
+    // ---------- GAME STATE ----------
+    let currentQuestions = [];
+    let currentQuestionIndex = 0;
+    let score = 0;
+    let timerInterval = null;
+    let timeLeft = 60;
+    const TIME_PER_Q = 60;
+    let answerLocked = false;
+    let correctAnswerIndex = -1;
+
+    // DOM elements
+    const startScreen = document.getElementById('startScreen');
+    const gameScreen = document.getElementById('gameScreen');
+    const endScreen = document.getElementById('endScreen');
+    const startBtn = document.getElementById('startBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const playAgainBtn = document.getElementById('playAgainBtn');
+    const questionText = document.getElementById('questionText');
+    const optionsContainer = document.getElementById('optionsContainer');
+    const explanationBox = document.getElementById('explanationBox');
+    const scoreDisplay = document.getElementById('scoreDisplay');
+    const timerDisplay = document.getElementById('timerDisplay');
+    const finalScoreMessage = document.getElementById('finalScoreMessage');
+    const progressIndicator = document.getElementById('progressIndicator');
+    const currentQNum = document.getElementById('currentQNum');
+
+    // Fisher-Yates shuffle
+    function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+
+    // Prepare quiz: use ALL questions, shuffle order, and randomize answer positions
+    function prepareQuiz() {
+        // Shuffle the order of questions
+        const shuffledQuestions = shuffleArray([...fullQuestionPool]);
+        
+        // For each question, shuffle options and track correct index
+        currentQuestions = shuffledQuestions.map(q => {
+            // Create array of {text, isCorrect}
+            const optionObjects = q.options.map((opt, idx) => ({
+                text: opt,
+                isCorrect: (idx === q.correct)
+            }));
+            
+            // Shuffle options randomly
+            shuffleArray(optionObjects);
+            
+            // Find new correct index (0-3)
+            const newCorrectIdx = optionObjects.findIndex(opt => opt.isCorrect);
+            
+            // Extract just the text for display
+            const shuffledOptions = optionObjects.map(opt => opt.text);
+            
+            return {
+                question: q.question,
+                options: shuffledOptions,
+                correct: newCorrectIdx,
+                explanation: q.explanation
+            };
+        });
+        
+        // Log distribution to verify randomization (visible in console)
+        const dist = currentQuestions.reduce((acc, q) => {
+            acc[q.correct] = (acc[q.correct] || 0) + 1;
+            return acc;
+        }, {});
+        console.log("Correct answer distribution (should be fairly even):", dist);
+    }
+
+    // render current question
+    function renderQuestion() {
+        if (currentQuestions.length === 0 || currentQuestionIndex >= currentQuestions.length) {
+            return;
+        }
+        const q = currentQuestions[currentQuestionIndex];
+        questionText.innerText = q.question;
+        correctAnswerIndex = q.correct;
+
+        // Update progress indicator
+        currentQNum.innerText = currentQuestionIndex + 1;
+        progressIndicator.classList.remove('hidden');
+
+        // clear & rebuild options
+        optionsContainer.innerHTML = '';
+        q.options.forEach((opt, idx) => {
+            const btn = document.createElement('button');
+            btn.className = 'option-btn';
+            btn.innerText = `${String.fromCharCode(65 + idx)}: ${opt}`;
+            btn.dataset.index = idx;
+            btn.addEventListener('click', () => handleOptionClick(idx));
+            optionsContainer.appendChild(btn);
+        });
+
+        // hide explanation and next button, unlock
+        explanationBox.classList.add('hidden');
+        nextBtn.classList.add('hidden');
+        answerLocked = false;
+
+        // enable all option buttons
+        document.querySelectorAll('.option-btn').forEach(btn => {
+            btn.disabled = false;
+            btn.classList.remove('selected', 'correct', 'wrong');
+        });
+
+        // reset timer
+        resetTimer();
+    }
+
+    // Timer functions
+    function resetTimer() {
+        if (timerInterval) clearInterval(timerInterval);
+        timeLeft = TIME_PER_Q;
+        updateTimerDisplay();
+        timerInterval = setInterval(() => {
+            timeLeft -= 1;
+            updateTimerDisplay();
+            if (timeLeft <= 0) {
+                timeLeft = 0;
+                updateTimerDisplay();
+                if (!answerLocked) {
+                    handleTimeOut();
+                }
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }, 1000);
+    }
+
+    function updateTimerDisplay() {
+        timerDisplay.innerText = `⏳ ${timeLeft}s`;
+        timerDisplay.style.color = timeLeft <= 10 ? '#b24d2e' : '#4d3324';
+    }
+
+    function stopTimer() {
+        if (timerInterval) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+        }
+    }
+
+    // handle timeout
+    function handleTimeOut() {
+        if (answerLocked) return;
+        answerLocked = true;
+        stopTimer();
+
+        const optionBtns = document.querySelectorAll('.option-btn');
+        optionBtns.forEach((btn, idx) => {
+            btn.disabled = true;
+            if (idx === correctAnswerIndex) {
+                btn.classList.add('correct');
+            } else {
+                btn.classList.add('wrong');
+            }
+        });
+
+        const q = currentQuestions[currentQuestionIndex];
+        explanationBox.innerText = `⏰ Time's up! ${q.explanation}`;
+        explanationBox.classList.remove('hidden');
+        nextBtn.classList.remove('hidden');
+    }
+
+    // option click handler
+    function handleOptionClick(selectedIdx) {
+        if (answerLocked) return;
+        const q = currentQuestions[currentQuestionIndex];
+        const optionBtns = document.querySelectorAll('.option-btn');
+
+        answerLocked = true;
+        stopTimer();
+
+        optionBtns.forEach((btn, idx) => {
+            btn.disabled = true;
+            if (idx === correctAnswerIndex) {
+                btn.classList.add('correct');
+            } else if (idx === selectedIdx && idx !== correctAnswerIndex) {
+                btn.classList.add('wrong');
+            }
+            if (idx === selectedIdx) btn.classList.add('selected');
+        });
+
+        if (selectedIdx === correctAnswerIndex) {
+            score++;
+            scoreDisplay.innerText = `🏆 ${score}`;
+        }
+
+        explanationBox.innerText = q.explanation;
+        explanationBox.classList.remove('hidden');
+        nextBtn.classList.remove('hidden');
+    }
+
+    // next button action
+    function goToNextQuestion() {
+        stopTimer();
+        if (currentQuestionIndex + 1 < currentQuestions.length) {
+            currentQuestionIndex++;
+            renderQuestion();
+        } else {
+            showEndScreen();
+        }
+    }
+
+    // show end screen with final score
+    function showEndScreen() {
+        stopTimer();
+        gameScreen.classList.add('hidden');
+        endScreen.classList.remove('hidden');
+        finalScoreMessage.innerText = `${score} / 15`;
+    }
+
+    // reset everything and start quiz
+    function startQuiz() {
+        score = 0;
+        currentQuestionIndex = 0;
+        scoreDisplay.innerText = '🏆 0';
+        prepareQuiz();
+
+        startScreen.classList.add('hidden');
+        endScreen.classList.add('hidden');
+        gameScreen.classList.remove('hidden');
+
+        renderQuestion();
+    }
+
+    // Event listeners
+    startBtn.addEventListener('click', startQuiz);
+    nextBtn.addEventListener('click', goToNextQuestion);
+    playAgainBtn.addEventListener('click', () => {
+        endScreen.classList.add('hidden');
+        startScreen.classList.remove('hidden');
+        stopTimer();
+    });
+})();
+</script>
+</body>
+</html>
